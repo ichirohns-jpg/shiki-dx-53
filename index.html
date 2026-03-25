@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>住まいと暮らしチェック（志木モデル）</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4a7c59;
+            --accent-color: #e67e22;
+            --bg-color: #fcfaf5;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #dcdcdc;
+            --line-color: #06c755;
+            --youtube-color: #ff0000;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            line-height: 1.6;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: transform 0.2s;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-line { background-color: var(--line-color); color: white; }
+        .btn-youtube { background-color: var(--youtube-color); color: white; }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .options .option-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #fff;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1.1rem;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .options .option-btn:hover, .options .option-btn.selected {
+            border-color: var(--primary-color);
+            background-color: #f0f7f2;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary-color);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .result-section { margin-bottom: 30px; }
+        .result-title { font-weight: bold; font-size: 1.2rem; border-left: 5px solid var(--primary-color); padding-left: 10px; margin-bottom: 15px; color: var(--primary-color); }
+        
+        .score-display { text-align: center; font-size: 2rem; font-weight: bold; margin: 20px 0; color: var(--accent-color); }
+
+        .tel-link {
+            background: #fff;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <div id="start-screen">
+        <header>
+            <h1>住まいと暮らしチェック<br>（志木モデル）</h1>
+            <p>今の生活とこれからの住まいについて、<br>30の質問で振り返ってみましょう。</p>
+        </header>
+        <div class="card">
+            <button class="btn btn-primary" onclick="startCheck()">チェックを始める</button>
+        </div>
+    </div>
+
+    <div id="question-screen" class="hidden">
+        <div class="progress-container"><div id="progress-bar" class="progress-bar" style="width: 0%"></div></div>
+        <div class="card">
+            <div id="question-number" style="color:#888; margin-bottom:10px;"></div>
+            <div id="question-text" class="question-text"></div>
+            <div class="options" id="options-container"></div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <header><h1>診断結果</h1></header>
+        
+        <div class="card">
+            <div class="result-title">総合判定</div>
+            <div id="total-score" class="score-display"></div>
+            <p id="overall-comment"></p>
+        </div>
+
+        <div class="card">
+            <div class="result-title">特に注意したいところ</div>
+            <div id="high-risk-points"></div>
+        </div>
+
+        <div class="card">
+            <div class="result-title">このままの見通し</div>
+            <p id="future-prospect"></p>
+        </div>
+
+        <div class="card">
+            <div class="result-title">まずしてほしいこと</div>
+            <ul id="action-items"></ul>
+        </div>
+
+        <div id="support-section" class="card hidden">
+            <div class="result-title">必要に応じて考えたい支援</div>
+            <ul id="support-items"></ul>
+        </div>
+
+        <div class="card">
+            <div class="result-title">整理コメント</div>
+            <p id="summary-comment"></p>
+            <button class="btn btn-line" onclick="shareLine()">
+                <i class="fab fa-line"></i> LINEで結果を送る
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="result-title">相談・連絡先</div>
+            <p>お困りごとは一人で抱えず、専門窓口へご相談ください。</p>
+            <a href="tel:0484731111" class="tel-link"><i class="fas fa-phone"></i> 志木市役所 代表</a>
+        </div>
+
+        <div class="card">
+            <div class="result-title">関連動画</div>
+            <p>解説動画：準備中です</p>
+            <a href="https://www.youtube.com/" class="btn btn-youtube">
+                <i class="fab fa-youtube"></i> 志木モデルYouTube
+            </a>
+        </div>
+
+        <button class="btn" style="background:#ccc;" onclick="location.reload()">最初に戻る</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "階段や段差でつまずくことが増えましたか？", cat: "health" },
+        { q: "お風呂やトイレの出入りに不安を感じますか？", cat: "housing" },
+        { q: "家の中に片付かない荷物が増えてきましたか？", cat: "housing" },
+        { q: "庭の手入れや家の修繕が負担になっていませんか？", cat: "housing" },
+        { q: "冬場の脱衣所や浴室の寒さが気になりますか？", cat: "health" },
+        { q: "最近、外出する機会が減っていませんか？", cat: "social" },
+        { q: "知人や友人と話す機会が週に1回未満ですか？", cat: "social" },
+        { q: "買い物や通院が以前より大変に感じますか？", cat: "life" },
+        { q: "食事の準備や後片付けを面倒に感じますか？", cat: "life" },
+        { q: "火の不始末や戸締まりに不安がありますか？", cat: "life" },
+        { q: "健康診断を1年以上受けていませんか？", cat: "health" },
+        { q: "持病の管理や服薬について不安がありますか？", cat: "health" },
+        { q: "急に体調が悪くなった時の備えはありますか？", cat: "health" },
+        { q: "お金の管理（支払い等）に自信がなくなりましたか？", cat: "money" },
+        { q: "将来の生活費や介護費用に不安がありますか？", cat: "money" },
+        { q: "今の家を将来どうするか決めていますか？", cat: "future" },
+        { q: "相続や遺言について考えたことはありますか？", cat: "future" },
+        { q: "家族や親族と将来の話を定期的にしていますか？", cat: "social" },
+        { q: "地域（町内会等）との付き合いはありますか？", cat: "social" },
+        { q: "物忘れが気になることはありますか？", cat: "health" },
+        { q: "最近、楽しみや生きがいを感じることが少ないですか？", cat: "health" },
+        { q: "振り込め詐欺などの防犯面で不安はありますか？", cat: "life" },
+        { q: "災害時の避難について不安がありますか？", cat: "life" },
+        { q: "重い家具の移動や電球交換が自分でできますか？", cat: "housing" },
+        { q: "自宅が広すぎて使っていない部屋がありますか？", cat: "housing" },
+        { q: "住み替え（マンションや施設等）を考えたことはありますか？", cat: "future" },
+        { q: "身近に頼れる相談相手はいますか？", cat: "social" },
+        { q: "ネットでの情報収集や活用に不安はありますか？", cat: "life" },
+        { q: "市役所などの相談窓口を利用したことがありますか？", cat: "social" },
+        { q: "「このままでいい」と自分に言い聞かせていませんか？", cat: "future" }
+    ];
+
+    let currentIdx = 0;
+    let answers = [];
+
+    function startCheck() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('question-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentIdx];
+        document.getElementById('question-number').innerText = `質問 ${currentIdx + 1} / 30`;
+        document.getElementById('question-text').innerText = q.q;
+        document.getElementById('progress-bar').style.width = `${((currentIdx) / 30) * 100}%`;
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        const opts = [
+            { t: "あてはまる", s: 5 },
+            { t: "ややあてはまる", s: 4 },
+            { t: "どちらともいえない", s: 3 },
+            { t: "あまりあてはまらない", s: 2 },
+            { t: "全くあてはまらない", s: 1 }
+        ];
+
+        opts.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt.t;
+            btn.onclick = () => selectOption(opt.s);
+            container.appendChild(btn);
+        });
+    }
+
+    function selectOption(score) {
+        answers.push({ score, cat: questions[currentIdx].cat });
+        currentIdx++;
+        if (currentIdx < 30) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('question-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+
+        const total = answers.reduce((acc, cur) => acc + cur.score, 0);
+        const categories = {};
+        answers.forEach(a => {
+            categories[a.cat] = (categories[a.cat] || 0) + a.score;
+        });
+
+        // 判定
+        let rank = "良好";
+        let comment = "現在の生活は安定しています。今のうちから将来の準備を始めましょう。";
+        if (total > 110) { rank = "要検討"; comment = "生活の各所で負担が出始めています。早めの相談をお勧めします。"; }
+        else if (total > 80) { rank = "注意"; comment = "少しずつ気になる点が増えているようです。整理を始めましょう。"; }
+
+        document.getElementById('total-score').innerText = `${total}点 (${rank})`;
+        document.getElementById('overall-comment').innerText = comment;
+
+        // リスク抽出（上位2カテゴリ）
+        const sortedCats = Object.entries(categories).sort((a,b) => b[1] - a[1]);
+        const highRisks = sortedCats.slice(0, 2);
+        const riskContainer = document.getElementById('high-risk-points');
+        riskContainer.innerHTML = '';
+        
+        const catLabels = { health: "健康・身体", housing: "住まい", social: "人とのつながり", life: "日常生活", money: "お金", future: "将来の備え" };
+        
+        highRisks.forEach(r => {
+            const p = document.createElement('p');
+            p.innerHTML = `<strong>【${catLabels[r[0]]}】</strong> に関する不安が比較的高いようです。`;
+            riskContainer.appendChild(p);
+        });
+
+        // 見通しとアクション
+        document.getElementById('future-prospect').innerText = "このまま放置すると、住まいの管理が困難になったり、健康維持が難しくなる可能性があります。";
+        
+        const actions = document.getElementById('action-items');
+        actions.innerHTML = "<li>身近な家族や友人と、最近の困りごとを共有してみてください。</li><li>志木市の相談窓口を一度確認してみましょう。</li>";
+
+        // 支援（健康・生活リスクが高い場合のみ）
+        if (categories['health'] > 15 || categories['life'] > 15) {
+            document.getElementById('support-section').classList.remove('hidden');
+            const support = document.getElementById('support-items');
+            support.innerHTML = "<li>介護保険の申請（要介護認定の検討）</li><li>地域包括支援センターによる生活支援の紹介</li>";
+        }
+
+        const summary = `全体スコアは${total}点でした。特に${catLabels[highRisks[0][0]]}が気になります。一度ゆっくりお話ししませんか？`;
+        document.getElementById('summary-comment').innerText = summary;
+    }
+
+    function shareLine() {
+        const text = document.getElementById('summary-comment').innerText;
+        const url = `https://line.me/R/msg/text/?${encodeURIComponent("【住まいと暮らしチェック結果】\n" + text + "\n#志木モデル")}`;
+        window.open(url, '_blank');
+    }
+</script>
+
+</body>
+</html>
